@@ -30,31 +30,34 @@ class Guild {
 
   Guild.fromJson(Map<String, dynamic> json) {
     json.clean();
-    if (json['guild']['members'] != null) {
+    final Map<String, dynamic>? guild = json['guild'] is Map<String, dynamic>
+        ? json['guild'] as Map<String, dynamic>
+        : null;
+    if (guild?['members'] is List<dynamic>) {
       ranks = <GuildRank>[];
-      for (final Map<String, dynamic> v in json['guild']['members']) {
-        ranks?.add(GuildRank.fromJson(v));
+      for (final dynamic v in guild!['members'] as List<dynamic>) {
+        if (v is Map<String, dynamic>) ranks?.add(GuildRank.fromJson(v));
       }
     }
-    if (json['guild']['data'] != null) {
-      json = json['guild']['data'] as Map<String, dynamic>;
-      name = json['name'] as String;
-      description = json['description'] as String;
+    if (guild?['data'] is Map<String, dynamic>) {
+      json = guild!['data'] as Map<String, dynamic>;
+      name = json['name'] as String?;
+      description = json['description'] as String?;
       guildhall = json['guildhall'] is Map<String, dynamic>
           ? Guildhall.fromJson(json['guildhall'] as Map<String, dynamic>)
           : null;
-      application = json['application'] as bool;
-      war = json['war'] as bool;
-      onlineStatus = json['online_status'] as int;
-      offlineStatus = json['offline_status'] as int;
+      application = json['application'] as bool?;
+      war = json['war'] as bool?;
+      onlineStatus = json['online_status'] as int?;
+      offlineStatus = json['offline_status'] as int?;
       disbanded = json['disbanded'] is bool ? json['disbanded'] as bool : null;
-      totalmembers = json['totalmembers'] as int;
-      totalinvited = json['totalinvited'] as int;
-      world = json['world'] as String;
-      founded = json['founded'] as String;
-      active = json['active'] as bool;
-      homepage = json['homepage'] as String;
-      guildlogo = json['guildlogo'] as String;
+      totalmembers = json['totalmembers'] as int?;
+      totalinvited = json['totalinvited'] as int?;
+      world = json['world'] as String?;
+      founded = json['founded'] as String?;
+      active = json['active'] as bool?;
+      homepage = json['homepage'] as String?;
+      guildlogo = json['guildlogo'] as String?;
 
       /// calc age
       final DateTime? date = DateTime.tryParse(founded ?? '');
@@ -132,11 +135,11 @@ class Guildhall {
 
   Guildhall.fromJson(Map<String, dynamic> json) {
     json.clean();
-    name = json['name'] as String;
-    town = json['town'] as String;
-    paid = json['paid'] as String;
-    world = json['world'] as String;
-    houseid = json['houseid'] as int;
+    name = json['name'] as String?;
+    town = json['town'] as String?;
+    paid = json['paid'] as String?;
+    world = json['world'] as String?;
+    houseid = json['houseid'] as int?;
   }
 
   String? name;
@@ -151,12 +154,12 @@ class GuildRank {
 
   GuildRank.fromJson(Map<String, dynamic> json) {
     json.clean();
-    rankTitle = json['rank_title'] as String;
-    if (json['characters'] != null) {
+    rankTitle = json['rank_title'] as String?;
+    if (json['characters'] is List<dynamic>) {
       members = <GuildMember>[];
 
-      for (final Map<String, dynamic> v in json['characters']) {
-        members?.add(GuildMember.fromJson(v));
+      for (final dynamic v in json['characters'] as List<dynamic>) {
+        if (v is Map<String, dynamic>) members?.add(GuildMember.fromJson(v));
       }
     }
   }
@@ -177,12 +180,12 @@ class GuildMember {
 
   GuildMember.fromJson(Map<String, dynamic> json) {
     json.clean();
-    name = json['name'] as String;
-    nick = json['nick'] as String;
-    level = json['level'] as int;
-    vocation = json['vocation'] as String;
-    joined = json['joined'] as String;
-    status = json['status'] as String;
+    name = json['name'] as String?;
+    nick = json['nick'] as String?;
+    level = json['level'] as int?;
+    vocation = json['vocation'] as String?;
+    joined = json['joined'] as String?;
+    status = json['status'] as String?;
   }
 
   String? name;
