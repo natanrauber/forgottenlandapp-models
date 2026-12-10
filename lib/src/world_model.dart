@@ -26,7 +26,7 @@ class World {
     transferType = json['transfer_type'] as String?;
     battleyeProtected = json['battleye_protected'] as bool?;
     battleyeType = battleyeProtected == true
-        ? (json['battleye_date'] as String?) == 'release'
+        ? (json['battleye_date'] as String?)?.toLowerCase() == 'release'
             ? 'Green'
             : 'Yellow'
         : 'None';
