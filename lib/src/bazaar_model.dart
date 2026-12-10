@@ -11,7 +11,14 @@ class Bazaar {
   Bazaar.fromListDivElement(List<dynamic> list) {
     auctions = <Auction>[];
     for (dynamic e in list) {
-      if (e is DivElement) auctions.add(Auction.fromDivElement(e));
+      if (e is DivElement) {
+        try {
+          auctions.add(Auction.fromDivElement(e));
+        } catch (_) {
+          // Skip a malformed auction card so one bad card does not
+          // take down the whole bazaar list.
+        }
+      }
     }
     auctions.sort((Auction a, Auction b) => (b.level ?? 0).compareTo(a.level ?? 0));
   }
@@ -37,7 +44,8 @@ class Bazaar {
 class Auction {
   Auction.fromDivElement(DivElement divE) {
     name = divE.text?.split('Level:').firstOrNull?.trim();
-    sex = divE.text?.split('|')[2].trim();
+    final List<String>? pipeParts = divE.text?.split('|');
+    sex = pipeParts != null && pipeParts.length > 2 ? pipeParts[2].trim() : null;
     world?.name = divE.text?.split('World:').lastOrNull?.split('Auction Start:').firstOrNull?.trim() ?? '';
     level = int.tryParse(divE.text?.split('Level:').lastOrNull?.split('|').firstOrNull?.trim() ?? '');
     minimumBid = int.tryParse(
@@ -46,7 +54,12 @@ class Auction {
     currentBid = int.tryParse(
       divE.text?.split('Current Bid:').lastOrNull?.split('My Bid Limit').firstOrNull?.replaceAll(',', '').trim() ?? '',
     );
-    url = divE.children.first.children[1].children.first.attributes['href'];
+    url = divE.children.firstOrNull?.children.elementAtOrNull(1)?.children.firstOrNull?.attributes['href'];
+    if (name == null || name!.isEmpty || url == null) {
+      throw FormatException(
+        'Malformed auction card: missing character name or auction link.',
+      );
+    }
   }
 
   Auction.fromJson(Map<String, dynamic> json) {
