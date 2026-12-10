@@ -60,7 +60,7 @@ class OnlineEntry {
   int time = 5;
   bool isOnline = false;
 
-  bool match(String text) => name?.toLowerCase() == text;
+  bool match(String text) => name?.toLowerCase() == text.toLowerCase();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};

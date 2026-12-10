@@ -73,13 +73,23 @@ class HighscoresEntry {
           ? '${value! ~/ 1000}k'
           : value.toString();
 
-  String? get shortTime => onlineTime == null
-      ? null
-      : (int.tryParse(onlineTime?.substring(0, 2) ?? '') ?? 0) > 0
-          ? onlineTime?.substring(0, 3)
-          : onlineTime?.substring(3, 6);
+  String? get shortTime {
+    final String? time = onlineTime;
+    if (time == null) return null;
+    final RegExpMatch? parsed =
+        RegExp(r'^(?:(\d+)d)?(\d+)h(\d+)m$').firstMatch(time);
+    if (parsed == null) return time;
+    final int days = int.parse(parsed.group(1) ?? '0');
+    final int hours = int.parse(parsed.group(2)!);
+    final int minutes = int.parse(parsed.group(3)!);
+    if (days > 0) {
+      return hours > 0 ? '${days}d ${hours}h' : '${days}d';
+    }
+    if (hours > 0) return '${hours.toString().padLeft(2, '0')}h';
+    return '${minutes.toString().padLeft(2, '0')}m';
+  }
 
-  bool match(String text) => name?.toLowerCase() == text;
+  bool match(String text) => name?.toLowerCase() == text.toLowerCase();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
