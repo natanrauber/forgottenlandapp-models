@@ -136,7 +136,7 @@ class Deaths {
     date = '${json['time'].substring(0, 19)}';
     level = json['level'] as int;
     reason = json['reason'] as String;
-    if (json['involved'] != null && (json['involved'] as List<Map<String, dynamic>>).isNotEmpty) {
+    if (json['involved'] != null && (json['involved'] as List<dynamic>).isNotEmpty) {
       involved = <Involved>[];
       for (final Map<String, dynamic> v in json['involved']) {
         involved?.add(Involved.fromJson(v));
