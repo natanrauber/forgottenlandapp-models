@@ -21,6 +21,7 @@ class HighscoresEntry {
     json.clean();
     if (json['rank'] is int) rank = json['rank'] as int;
     if (json['name'] is String) name = json['name'] as String;
+    if (json['vocation'] is String) vocation = json['vocation'] as String;
     if (json['level'] is int) level = json['level'] as int;
     if (json['value'] is int) value = json['value'] as int;
     if (json['world'] is String) world = World(name: json['world'] as String);
@@ -34,6 +35,7 @@ class HighscoresEntry {
       onlineTime = '${hours.toString().padLeft(2, '0')}h${minutes.toString().padLeft(2, '0')}m';
       if (days > 0) onlineTime = '${days.toString()}d$onlineTime';
     }
+    if (json['supporter_title'] is String) supporterTitle = json['supporter_title'] as String;
     if (json['expanded'] is Map) expanded = ExpandedData.fromJson(json['expanded'] as Map<String, dynamic>);
     if (json['is_online'] is bool) isOnline = json['is_online'] as bool;
   }
@@ -89,15 +91,33 @@ class HighscoresEntry {
     return '${minutes.toString().padLeft(2, '0')}m';
   }
 
+  /// [onlineTime] back in whole minutes, the unit `fromJson` reads from
+  /// `time` (and `OnlineEntry` serializes as `time`), so a JSON round-trip
+  /// restores the same [onlineTime]. Null when there is no online time or
+  /// it is not in the canonical `1d02h03m` form both constructors produce.
+  int? get _onlineTimeMinutes {
+    final String? time = onlineTime;
+    if (time == null) return null;
+    final RegExpMatch? parsed = RegExp(r'^(?:(\d+)d)?(\d+)h(\d+)m$').firstMatch(time);
+    if (parsed == null) return null;
+    final int days = int.parse(parsed.group(1) ?? '0');
+    final int hours = int.parse(parsed.group(2)!);
+    final int minutes = int.parse(parsed.group(3)!);
+    return days * 60 * 24 + hours * 60 + minutes;
+  }
+
   bool match(String text) => name?.toLowerCase() == text.toLowerCase();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['rank'] = rank;
     data['name'] = name;
+    data['vocation'] = vocation;
     data['world'] = world?.toJson();
     data['level'] = level;
     data['value'] = value;
+    data['supporter_title'] = supporterTitle;
+    data['time'] = _onlineTimeMinutes;
     data['expanded'] = expanded?.toJson();
     data['is_online'] = isOnline;
     return data.clean();
