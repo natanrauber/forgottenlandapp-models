@@ -43,7 +43,11 @@ class Bazaar {
 
 class Auction {
   Auction.fromDivElement(DivElement divE) {
-    name = divE.text?.split('Level:').firstOrNull?.trim();
+    // Prefer the dedicated name element; the text split is only a fallback.
+    // A fixed child-index path for the link broke silently (every card
+    // skipped, empty bazaar) whenever Tibia.com tweaked the card markup,
+    // so find the auction link by its href instead.
+    name = divE.querySelector('.AuctionCharacterName a')?.text?.trim() ?? divE.text?.split('Level:').firstOrNull?.trim();
     final List<String>? pipeParts = divE.text?.split('|');
     sex = pipeParts != null && pipeParts.length > 2 ? pipeParts[2].trim() : null;
     world?.name = divE.text?.split('World:').lastOrNull?.split('Auction Start:').firstOrNull?.trim() ?? '';
@@ -54,7 +58,7 @@ class Auction {
     currentBid = int.tryParse(
       divE.text?.split('Current Bid:').lastOrNull?.split('My Bid Limit').firstOrNull?.replaceAll(',', '').trim() ?? '',
     );
-    url = divE.children.firstOrNull?.children.elementAtOrNull(1)?.children.firstOrNull?.attributes['href'];
+    url = divE.querySelectorAll('a').map((Element a) => a.attributes['href']).whereType<String>().where((String href) => href.contains('auctionid=')).firstOrNull;
     if (name == null || name!.isEmpty || url == null) {
       throw FormatException(
         'Malformed auction card: missing character name or auction link.',
