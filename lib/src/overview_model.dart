@@ -9,6 +9,7 @@ class Overview {
     this.rookmaster = const <HighscoresEntry>[],
     this.experience = const <HighscoresEntry>[],
     this.online = const <OnlineEntry>[],
+    this.events = const <Map<String, dynamic>>[],
     this.timestamp,
   });
 
@@ -21,7 +22,8 @@ class Overview {
     List<dynamic> listExperience = <dynamic>[];
     List<dynamic> listOnline = <dynamic>[];
 
-    if (json['experiencegained'] is List<dynamic>) listExp = json['experiencegained'] as List<dynamic>;
+    if (json['experiencegained'] is List<dynamic>)
+      listExp = json['experiencegained'] as List<dynamic>;
     for (final dynamic e in listExp) {
       if (e is Map<String, dynamic>) {
         HighscoresEntry entry = HighscoresEntry.fromJson(e);
@@ -29,7 +31,8 @@ class Overview {
       }
     }
 
-    if (json['onlinetime'] is List<dynamic>) listOnlinetime = json['onlinetime'] as List<dynamic>;
+    if (json['onlinetime'] is List<dynamic>)
+      listOnlinetime = json['onlinetime'] as List<dynamic>;
     for (final dynamic e in listOnlinetime) {
       if (e is Map<String, dynamic>) {
         OnlineEntry entry = OnlineEntry.fromJson(e);
@@ -37,7 +40,8 @@ class Overview {
       }
     }
 
-    if (json['rookmaster'] is List<dynamic>) listRookmaster = json['rookmaster'] as List<dynamic>;
+    if (json['rookmaster'] is List<dynamic>)
+      listRookmaster = json['rookmaster'] as List<dynamic>;
     for (final dynamic e in listRookmaster) {
       if (e is Map<String, dynamic>) {
         HighscoresEntry entry = HighscoresEntry.fromJson(e);
@@ -45,7 +49,8 @@ class Overview {
       }
     }
 
-    if (json['experience'] is List<dynamic>) listExperience = json['experience'] as List<dynamic>;
+    if (json['experience'] is List<dynamic>)
+      listExperience = json['experience'] as List<dynamic>;
     for (final dynamic e in listExperience) {
       if (e is Map<String, dynamic>) {
         HighscoresEntry entry = HighscoresEntry.fromJson(e);
@@ -53,13 +58,25 @@ class Overview {
       }
     }
 
-    if (json['online'] is List<dynamic>) listOnline = json['online'] as List<dynamic>;
+    if (json['online'] is List<dynamic>)
+      listOnline = json['online'] as List<dynamic>;
     for (final dynamic e in listOnline) {
       if (e is Map<String, dynamic>) {
         OnlineEntry entry = OnlineEntry.fromJson(e);
         if ((entry.level ?? 0) >= 10) online.add(entry);
       }
     }
+
+    // Latest events (top 5 raw character-events rows) ride along with the
+    // overview so the home page needs no separate /events request; the
+    // full list is only fetched when the Events page opens. Kept as raw
+    // maps: the typed EventEntry model lives in the client.
+    if (json['events'] is List<dynamic>) {
+      for (final dynamic e in json['events'] as List<dynamic>) {
+        if (e is Map<String, dynamic>) events.add(e);
+      }
+    }
+    if (json['timestamp'] is String) timestamp = json['timestamp'] as String;
   }
 
   List<HighscoresEntry> experiencegained = <HighscoresEntry>[];
@@ -67,16 +84,21 @@ class Overview {
   List<HighscoresEntry> rookmaster = <HighscoresEntry>[];
   List<HighscoresEntry> experience = <HighscoresEntry>[];
   List<OnlineEntry> online = <OnlineEntry>[];
+  List<Map<String, dynamic>> events = <Map<String, dynamic>>[];
   String? timestamp;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['timestamp'] = timestamp;
-    data['experiencegained'] = experiencegained.map((HighscoresEntry v) => v.toJson()).toList();
+    data['experiencegained'] =
+        experiencegained.map((HighscoresEntry v) => v.toJson()).toList();
     data['onlinetime'] = onlinetime.map((OnlineEntry v) => v.toJson()).toList();
-    data['rookmaster'] = rookmaster.map((HighscoresEntry v) => v.toJson()).toList();
-    data['experience'] = experience.map((HighscoresEntry v) => v.toJson()).toList();
+    data['rookmaster'] =
+        rookmaster.map((HighscoresEntry v) => v.toJson()).toList();
+    data['experience'] =
+        experience.map((HighscoresEntry v) => v.toJson()).toList();
     data['online'] = online.map((OnlineEntry v) => v.toJson()).toList();
+    data['events'] = events;
     return data.clean();
   }
 }
