@@ -1,26 +1,19 @@
 import 'package:forgottenlandapp_utils/utils.dart';
-import 'package:universal_html/html.dart';
 
 import '../models.dart';
+import 'bazaar_parser.dart';
 
 class Bazaar {
   Bazaar({
     this.auctions = const <Auction>[],
   });
 
+  /// Legacy scraping constructor, delegating to `bazaar_parser.dart`.
+  /// Prefer `parseBazaarCards` from
+  /// `package:forgottenlandapp_models/bazaar_parser.dart`; this
+  /// constructor goes away once the ETL imports that entry point.
   Bazaar.fromListDivElement(List<dynamic> list) {
-    auctions = <Auction>[];
-    for (dynamic e in list) {
-      if (e is DivElement) {
-        try {
-          auctions.add(Auction.fromDivElement(e));
-        } catch (_) {
-          // Skip a malformed auction card so one bad card does not
-          // take down the whole bazaar list.
-        }
-      }
-    }
-    auctions.sort((Auction a, Auction b) => (b.level ?? 0).compareTo(a.level ?? 0));
+    auctions = parseBazaarCards(list).auctions;
   }
 
   Bazaar.fromJson(Map<String, dynamic> json) {
@@ -42,28 +35,21 @@ class Bazaar {
 }
 
 class Auction {
-  Auction.fromDivElement(DivElement divE) {
-    // Prefer the dedicated name element; the text split is only a fallback.
-    // A fixed child-index path for the link broke silently (every card
-    // skipped, empty bazaar) whenever Tibia.com tweaked the card markup,
-    // so find the auction link by its href instead.
-    name = divE.querySelector('.AuctionCharacterName a')?.text?.trim() ?? divE.text?.split('Level:').firstOrNull?.trim();
-    final List<String>? pipeParts = divE.text?.split('|');
-    sex = pipeParts != null && pipeParts.length > 2 ? pipeParts[2].trim() : null;
-    world?.name = divE.text?.split('World:').lastOrNull?.split('Auction Start:').firstOrNull?.trim() ?? '';
-    level = int.tryParse(divE.text?.split('Level:').lastOrNull?.split('|').firstOrNull?.trim() ?? '');
-    minimumBid = int.tryParse(
-      divE.text?.split('Minimum Bid:').lastOrNull?.split('My Bid Limit').firstOrNull?.replaceAll(',', '').trim() ?? '',
-    );
-    currentBid = int.tryParse(
-      divE.text?.split('Current Bid:').lastOrNull?.split('My Bid Limit').firstOrNull?.replaceAll(',', '').trim() ?? '',
-    );
-    url = divE.querySelectorAll('a').map((Element a) => a.attributes['href']).whereType<String>().where((String href) => href.contains('auctionid=')).firstOrNull;
-    if (name == null || name!.isEmpty || url == null) {
-      throw FormatException(
-        'Malformed auction card: missing character name or auction link.',
-      );
-    }
+  Auction();
+
+  /// Legacy scraping constructor, delegating to `bazaar_parser.dart`.
+  /// Prefer `parseAuctionCard` from
+  /// `package:forgottenlandapp_models/bazaar_parser.dart`; this
+  /// constructor goes away once the ETL imports that entry point.
+  Auction.fromDivElement(dynamic divE) {
+    final Auction parsed = parseAuctionCard(divE);
+    name = parsed.name;
+    sex = parsed.sex;
+    world = parsed.world;
+    level = parsed.level;
+    minimumBid = parsed.minimumBid;
+    currentBid = parsed.currentBid;
+    url = parsed.url;
   }
 
   Auction.fromJson(Map<String, dynamic> json) {
